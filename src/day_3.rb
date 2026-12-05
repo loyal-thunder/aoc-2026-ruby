@@ -10,7 +10,6 @@ class Forest
   @columns = []
   @side_length = 0
   @max_index = 0
-
   # input is a string in this exercise, no need to generalize...
   def initialize(input)
 
@@ -31,13 +30,39 @@ class Forest
       sq = [mx, my].min # The longest distance that is valid for both x AND y
 
       # we start from 1 because a distance of zero is meaningless
-      (1..sq).map { |d| [[x, y], [x+d, y], [x, y+d], [x+d, y+d]] }
-
+      (1..sq).map { |d| [[x, y], [x+d, y], [x+d, y+d], [x, y+d]] }
     end.flatten(1)
   end
 
-  # the main function (lol)
-  def solve() = children().filter { |c| square? c }.size
+  def subsquares() = children().filter { |c| square? c }
+
+  # the main function for part 1
+  def solve_part_1() = subsquares().size
+
+  # function to find the maximum rotation possible for a square
+  def leeway(((x1, y1), (x2, y2), (x3, y3), (x4, y4))) = x2 - x1 - 1
+
+  def rotate_all(squares) = \
+    squares
+      .map { |sq| (0..leeway(sq)).map { |n| rotate(sq, n) } }
+      .flatten(1)
+      .filter { |sq| square? sq }
+
+  def solve_part_2()
+    # we use the children method to get all possible squares
+    # including the ones that aren't squares. then we rotate each
+    # one of them multiple times, collecting the resulting potential squares.
+    # finally, we check how many of them are actually, really squares.
+    # that is the final result.
+
+    squares = children()
+
+    rotate_all(squares).size()
+  end
+
+  # destructuring in the argument list
+  def rotate(((x1, y1), (x2, y2), (x3, y3), (x4, y4)), n) = \
+    [[x1 + n, y1], [x2, y2 + n], [x3 - n, y3], [x4, y4 - n]]
 
   # arr is an array of 4 pairs of points that represent edges of a (sub)matrix.
   # it simply checks if the edges are trees ("#").
@@ -46,4 +71,6 @@ end
 
 f = Forest.new(INPUT_FILE)
 
-puts "The solution is #{f.solve}"
+puts "The solution to part 1 is #{f.solve_part_1}"
+
+puts "The solution to part 2 is #{f.solve_part_2}"
